@@ -163,6 +163,12 @@ var CORE = (function () {
       st.addOrder(r.order);
       return { ok: true, order: r.order };
     }
+    if (a === 'track') {   // customer's own orders: id AND phone digits must match, status only
+      const ds = v => String(v || '').replace(/\D/g, ''), want = (Array.isArray(body.orders) ? body.orders : []).slice(0, 10);
+      const all = st.orders();
+      return { ok: true, orders: want.map(w => all.find(o => o.id === str(w && w.id, 20) && ds(w.phone) && ds(o.phone) === ds(w.phone)))
+        .filter(Boolean).map(o => ({ id: o.id, type: o.type, status: o.status, summary: o.summary, total: num(o.total) })) };
+    }
     if (a === 'export') {   // read-only, for the Business app; EXPORT_KEY must match
       const k = st.exportKey();
       if (!k || str(body.key, 200) !== k) return err('Wrong key');

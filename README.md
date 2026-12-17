@@ -18,7 +18,8 @@ Same stack as Nest (Home-Nest repo): `index.html` + `core.js`, vanilla JS, no bu
 1. Customer opens the page, orders/books, enters name + phone.
 2. They get an order number and a **Send on WhatsApp** button with the details pre-filled to you.
 3. You open `https://syahman312.github.io/Queue/#owner`, enter your PIN, see **new / confirmed / today / all**, tap **Confirm → Done** or **Cancel** (cancel frees the slot/dates). **WhatsApp** replies to the customer with a ready confirmation message.
-4. Payment happens outside the app (cash / DuitNow on pickup or arrival).
+4. The customer's page shows **Your bookings** with a Sent → Confirmed → Done bar. It checks every 20 seconds and pops a message when you confirm or finish. Only orders placed on that phone show, and the server answers only when the order number and phone number both match.
+5. Payment happens outside the app (cash / DuitNow on pickup or arrival).
 
 The server re-checks every order (prices, open slots, room dates) inside a lock, so two customers can't take the same slot and nobody can change a price from their browser. The public page sees booked times and dates only, never names or phones.
 

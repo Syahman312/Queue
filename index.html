@@ -77,6 +77,13 @@ input:focus,select:focus,textarea:focus{border-color:rgba(var(--acc-rgb),.5);out
 .badge{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);white-space:nowrap}
 .st-new{background:rgba(255,208,138,.2);color:var(--warn)}.st-confirmed{background:rgba(201,194,255,.2);color:var(--blue)}
 .st-done{background:rgba(var(--acc-rgb),.18);color:var(--acc)}.st-cancelled{color:var(--mut);text-decoration:line-through}
+.mine{margin:12px 0 4px;display:grid;gap:8px}
+.mine .card{padding:12px 14px}.mine .card.pop{animation:glow 1.2s}
+.steps{display:flex;gap:4px;margin:10px 0 4px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--acc)}.steps i.now{transform-origin:left;animation:fill .7s ease-out}
+.steps.x i{background:var(--line)}.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+@keyframes fill{from{transform:scaleX(0)}}
+.x0{background:none;border:0;color:var(--mut);font-size:16px;padding:4px 8px;cursor:pointer}
 .note{margin:8px 0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mut)}
 .msg{padding:10px 12px;border-radius:12px;background:rgba(255,154,143,.12);color:var(--bad);margin:10px 0}
 .ok{background:rgba(var(--acc-rgb),.12);color:var(--acc)}
@@ -312,7 +319,41 @@ const me = (() => { try { return JSON.parse(localStorage.getItem('queue.me')) ||
 const C = { tab: null, cart: {}, svc: null, date: null, time: null, room: null, ci: null, co: null, done: null, busy: false,
   form: { name: me.name || '', phone: me.phone || '', note: '', time: '' } };
 
-async function loadShop() { P = await api({ action: 'public' }); render(); }
+async function loadShop() { P = await api({ action: 'public' }); render(); loadTrack(); }
+
+/* "Your bookings": live status of orders placed from this device */
+const mine = () => { try { return JSON.parse(localStorage.getItem('queue.mine')) || []; } catch (e) { return []; } };
+const setMine = l => localStorage.setItem('queue.mine', JSON.stringify(l.slice(0, 10)));
+const T = { by: {}, pop: new Set() };
+const SAY = { confirmed: 'is confirmed', done: 'is done', cancelled: 'was cancelled' };
+const live = o => o.status === 'new' || o.status === 'confirmed';
+async function loadTrack() {
+  const l = mine(); if (!l.length) return;
+  const r = await api({ action: 'track', orders: l });
+  if (!r.ok) return;   // offline: keep what we showed
+  let changed = false;
+  r.orders.forEach(o => {
+    const old = T.by[o.id];
+    if (old && old.status !== o.status) { T.pop.add(o.id); toast(`#${o.id} ${SAY[o.status] || o.status}`); buzz(); }
+    if (!old || old.status !== o.status) changed = true;
+    T.by[o.id] = o;
+  });
+  const found = new Set(r.orders.map(o => o.id));
+  if (l.some(m => !found.has(m.id))) { setMine(l.filter(m => found.has(m.id))); changed = true; }   // deleted by the shop
+  if (changed && !owner()) { render(); T.pop.clear(); }
+}
+const steps = o => {
+  const n = { new: 1, confirmed: 2, done: 3 }[o.status] || 0, pop = T.pop.has(o.id);
+  return `<div class="steps ${o.status === 'cancelled' ? 'x' : ''}" role="img" aria-label="Status: ${h(o.status)}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''} ${pop && i === n ? 'now' : ''}"></i>`).join('')}</div>
+    <div class="lbl"><span>Sent</span><span>Confirmed</span><span>Done</span></div>`;
+};
+const mineHTML = () => {
+  const l = mine().map(m => T.by[m.id]).filter(Boolean).slice(0, 3);
+  if (!l.length) return '';
+  return `<div class="mine" aria-live="polite">${l.map(o => `<div class="card ${T.pop.has(o.id) ? 'pop' : ''}"><div class="top"><b>${ICON[o.type] || ''} #${h(o.id)}</b>
+    <span>${live(o) ? '' : `<button class="x0" data-act="forget" data-v="${h(o.id)}" aria-label="Hide booking #${h(o.id)}">✕</button>`}<span class="badge st-${h(o.status)}">${h(o.status)}</span></span></div>
+    <div class="mut sm">${h(o.summary)} · ${RM(o.total)}</div>${steps(o)}</div>`).join('')}</div>`;
+};
 
 const roomDates = () => { const ci = C.ci || localToday(); return [ci, C.co && C.co > ci ? C.co : CORE.addDays(ci, 1)]; };
 const foodItems = () => P.items.filter(i => i.type === 'food');
@@ -395,6 +436,7 @@ function doneView(s) {
   const msg = `Hi ${s.name}! ${LABEL[o.type]} #${o.id}\n${o.summary}\nTotal: ${RM(o.total)}\nName: ${o.name}\nPhone: ${o.phone}${o.note ? '\nNote: ' + o.note : ''}`;
   return `<div class="card center"><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>
     <h2>Received!</h2><p>Your number is <b style="font-size:22px">#${h(o.id)}</b></p><p>${h(o.summary)}</p><p class="price">${RM(o.total)}</p>
+    <div aria-live="polite" style="text-align:left">${steps(T.by[o.id] || o)}</div>
     ${s.wa ? `<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${h(s.wa)}?text=${encodeURIComponent(msg)}">Send to ${h(s.name)} on WhatsApp</a>
       <p class="mut sm">Tap this so the shop sees it straight away. They will reply to confirm.</p>` : '<p class="mut sm">The shop will contact you to confirm.</p>'}
     <button class="btn" data-act="again">Make another booking</button></div>`;
@@ -415,6 +457,7 @@ function renderShop() {
   let head = `<h1>${h(s.name)}</h1>${s.about ? `<p class="mut">${h(s.about)}</p>` : ''}`;
   const foot = '<p class="foot"><a href="#owner">Owner</a></p>';
   if (C.done) return app(head, doneView(s) + foot, 'done');
+  head += mineHTML();
   if (types.length > 1) head += `<div class="tabs" role="tablist">${types.map(t => `<button class="tab ${t === C.tab ? 'on' : ''}" role="tab" aria-selected="${t === C.tab}" data-act="tab" data-v="${t}">${ICON[t]} ${TAB[t]}</button>`).join('')}</div>`;
   app(head, (types.length ? VIEWS[C.tab](s) : '<p class="mut">Nothing to book yet.</p>') + foot, 'shop-' + C.tab);
 }
@@ -435,6 +478,8 @@ async function submitOrder() {
   }
   buzz();
   localStorage.setItem('queue.me', JSON.stringify({ name: C.form.name, phone: C.form.phone }));
+  setMine([{ id: r.order.id, phone: r.order.phone }].concat(mine()));
+  T.by[r.order.id] = r.order;
   Object.assign(C, { done: r.order, cart: {}, time: null });
   C.form.note = ''; C.form.time = '';
   sheet.close(); scrollTo({ top: 0, behavior: 'smooth' });
@@ -540,6 +585,7 @@ const ACT = {
   checkout: () => sheet.open(checkoutHTML, true),
   close: () => { sheet.close(); if (!owner() && C.tab === 'service' && C.time) { C.time = null; render(); } },
   again: () => { C.done = null; render(); },
+  forget: v => { setMine(mine().filter(m => m.id !== v)); render(); },
   reload: () => { P = null; render(); loadShop(); },
   otab: v => { navDir = Math.sign(OTABS.indexOf(v) - OTABS.indexOf(O.tab)); O.tab = v; render(); },
   filter: v => { O.filter = v; render(); },
@@ -599,6 +645,8 @@ function route() { sheet.close(); lastKey = ''; render(); if (owner()) loadOwner
 addEventListener('hashchange', route);
 // Owner list refreshes itself so new orders show up without tapping ↻ (paused while a sheet is open).
 setInterval(() => { if (owner() && O.data && O.tab === 'orders' && !document.hidden && !sheet.fn) loadOwner(); }, 30000);
+// Customer: check own open bookings every 20s so "Confirmed" shows up by itself.
+setInterval(() => { if (!owner() && !document.hidden && mine().some(m => !T.by[m.id] || live(T.by[m.id]))) loadTrack(); }, 20000);
 // Coming back to the app: refresh open times so nobody books a slot taken meanwhile.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !owner() && !sheet.fn) loadShop(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

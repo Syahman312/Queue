@@ -69,3 +69,10 @@ CORE.handle(st, { action: 'admin', pin: '9999', op: 'status', id: rm.id, status:
 const er = CORE.handle(st, { action: 'export', key: 'k'.repeat(32) }).orders.find(o => o.id === rm.id);
 assert.ok(er.date === '2026-12-24' && er.lines[0].qty === 3 && er.lines[0].unitPrice === 100 && !('pin' in er));
 console.log('export ok');
+
+// track: customer sees status of own orders only (id + phone digits must match)
+const tr = b => CORE.handle(st, Object.assign({ action: 'track' }, b));
+let t1 = tr({ orders: [{ id: f.id, phone: '0123456789' }, { id: f.id, phone: '0111111111' }, { id: 'NOPE', phone: '0123456789' }, { id: rm.id, phone: '' }] });
+assert.ok(t1.ok && t1.orders.length === 1 && t1.orders[0].status === 'done' && !('phone' in t1.orders[0]) && !('name' in t1.orders[0]));
+assert.ok(tr({}).ok && tr({ orders: 'x' }).orders.length === 0);
+console.log('track ok');
