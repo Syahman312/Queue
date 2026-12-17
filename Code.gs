@@ -14,6 +14,7 @@
  *   GET  ?action=public                         → shop settings, active items, booked times (no names)
  *   POST {action:'order', order}                → validates, prices and saves a customer order
  *   POST {action:'admin', pin, op, ...}          → owner: list | status | item | delItem | settings
+ *   POST {action:'export', key}                  → finished orders for the Business app (Script property EXPORT_KEY)
  * POSTs are sent as text/plain to avoid a CORS preflight.
  */
 
@@ -72,6 +73,7 @@ const STORE = {
     cache.put('pinFails', String(fails + 1), 600);
     return 'Wrong PIN';
   },
+  exportKey: () => PropertiesService.getScriptProperties().getProperty('EXPORT_KEY') || '',   // shared with the Business app
   today: () => Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'),
   nowHM: () => Utilities.formatDate(new Date(), TZ, 'HH:mm')
 };

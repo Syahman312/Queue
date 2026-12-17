@@ -53,3 +53,19 @@ assert.strictEqual(set('<script>').theme, 'mint');
 assert.strictEqual(CORE.handle(st, { action: 'public' }).settings.theme, 'mint');
 assert.ok(!CORE.handle(st, { action: 'admin', pin: 'x', op: 'settings', settings: { theme: 'day' } }).ok);
 console.log('theme ok');
+// export to the Business app: key required, only finished orders, lines add up to the total
+st.exportKey = () => 'k'.repeat(32);
+assert.ok(!CORE.handle(st, { action: 'export', key: 'wrong' }).ok && !CORE.handle(Object.assign({}, st, { exportKey: () => '' }), { action: 'export', key: '' }).ok);
+const f = order({ type: 'food', lines: [['f1', 2]] }).order;
+CORE.handle(st, { action: 'admin', pin: '9999', op: 'status', id: f.id, status: 'done' });
+items[0].price = '11';   // price changed after the order: falls back to one line with the order's total
+let ex = CORE.handle(st, { action: 'export', key: 'k'.repeat(32) });
+assert.ok(ex.ok && ex.orders.length === 1 && ex.orders[0].id === f.id && ex.orders[0].total === 18);
+assert.deepStrictEqual(ex.orders[0].lines, [{ desc: f.summary, qty: 1, unitPrice: 18 }]);
+items[0].price = '9';
+assert.deepStrictEqual(CORE.handle(st, { action: 'export', key: 'k'.repeat(32) }).orders[0].lines, [{ desc: 'Nasi', qty: 2, unitPrice: 9 }]);
+const rm = order({ type: 'room', itemId: 'r1', checkIn: '2026-12-24', checkOut: '2026-12-27' }).order;
+CORE.handle(st, { action: 'admin', pin: '9999', op: 'status', id: rm.id, status: 'done' });
+const er = CORE.handle(st, { action: 'export', key: 'k'.repeat(32) }).orders.find(o => o.id === rm.id);
+assert.ok(er.date === '2026-12-24' && er.lines[0].qty === 3 && er.lines[0].unitPrice === 100 && !('pin' in er));
+console.log('export ok');

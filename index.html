@@ -288,6 +288,7 @@ function demoStore() {
     delItem: id => { d.items = d.items.filter(x => x.id !== id); save(); },
     saveSettings: x => { d.settings = x; save(); },
     auth: p => p === '1234' || 'Wrong PIN (demo PIN is 1234)',
+    exportKey: () => '',   // no Business link in demo mode
     today: localToday, nowHM: localHM
   };
 }

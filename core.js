@@ -132,6 +132,21 @@ var CORE = (function () {
     return { ok: true, settings: o };
   }
 
+  /* Finished orders for the Business app: one invoice line per item when the prices still add up to the total, else one line. */
+  // shortcut: only orders from the last 90 days are sent; the Business app fetches daily, so nothing is missed unless the link is off for 3 months.
+  function exportOrders(orders, items, today) {
+    const byId = {}, from = addDays(today, -90), cents = v => Math.round(num(v) * 100);
+    items.forEach(i => { byId[i.id] = i; });
+    return orders.filter(o => o.status === 'done' && (o.type === 'room' ? o.checkIn : o.date) >= from).map(o => {
+      const date = o.type === 'room' ? o.checkIn : o.date, total = num(o.total);
+      let lines = [];
+      if (o.type === 'food') { try { lines = JSON.parse(o.lines || '[]').map(l => ({ desc: (byId[l[0]] || {}).name || 'Item', qty: num(l[1]), unitPrice: num((byId[l[0]] || {}).price) })); } catch (e) { lines = []; } }
+      if (o.type === 'room') { const n = nights(o.checkIn, o.checkOut); if (n > 0) lines = [{ desc: o.summary, qty: n, unitPrice: Math.round(total / n * 100) / 100 }]; }
+      if (!lines.length || lines.reduce((s, l) => s + Math.round(cents(l.unitPrice) * l.qty), 0) !== cents(total)) lines = [{ desc: o.summary, qty: 1, unitPrice: total }];
+      return { id: o.id, type: o.type, date, total, name: o.name, phone: o.phone, note: o.note, summary: o.summary, lines };
+    });
+  }
+
   function handle(st, body) {
     body = body || {};
     const a = body.action;
@@ -147,6 +162,11 @@ var CORE = (function () {
       r.order.at = Date.now();
       st.addOrder(r.order);
       return { ok: true, order: r.order };
+    }
+    if (a === 'export') {   // read-only, for the Business app; EXPORT_KEY must match
+      const k = st.exportKey();
+      if (!k || str(body.key, 200) !== k) return err('Wrong key');
+      return { ok: true, orders: exportOrders(st.orders(), st.items(), st.today()) };
     }
     if (a !== 'admin') return err('Unknown action');
     const g = st.auth(str(body.pin, 40));
@@ -164,6 +184,6 @@ var CORE = (function () {
     return err('Unknown op');
   }
 
-  return { handle, slots, busy, freeAt, roomFree, cfg, addDays, nights, min, TYPES, THEMES };
+  return { handle, exportOrders, slots, busy, freeAt, roomFree, cfg, addDays, nights, min, TYPES, THEMES };
 })();
 if (typeof module !== 'undefined') module.exports = CORE;

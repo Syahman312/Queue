@@ -47,8 +47,15 @@ After changing `Code.gs` or `core.js`: Deploy → Manage deployments → Edit �
 
 Sheet tabs (made automatically): `items`, `orders`, `settings`. You can read and edit them directly.
 
+## Link to Business (optional)
+Finished (**done**) orders can show up in the Business app as paid invoices.
+1. Here: Script properties → add `EXPORT_KEY` = a long random text (keep it secret). Redeploy with *New version*.
+2. In Business: add `QUEUE_URL` (this app's `/exec` URL) and `QUEUE_KEY` (the same text) to its Script Properties, redeploy, run `installTriggers()`, then Settings → Queue link → pick the account.
+
+Business fetches only done orders from the last 90 days. Without `EXPORT_KEY` the link is off.
+
 ## Check the rules
-`node core.test.js` → `core ok`.
+`node core.test.js` → `core ok`, `theme ok`, `export ok`.
 
 ## Not in this draft
 Online payment, closed days / holidays, per-staff schedules, email or push alerts to the owner, customer accounts, multiple shops in one Sheet.
