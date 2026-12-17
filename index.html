@@ -2,45 +2,73 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#101215">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Queue">
+<meta name="description" content="Order food, book a service or a room.">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Queue</title>
 <style>
-:root{--bg:#0b0c0e;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.10);--tx:#eef1f3;--mut:#9aa0a6;--acc:#9fe6c3;--warn:#ffd08a;--bad:#ff9a8f;--blue:#c9c2ff;--r:20px}
-*{box-sizing:border-box}
-html{background:var(--bg);color-scheme:dark}
-body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+:root{--bg:#0b0c0e;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--tx:#eef1f3;--mut:#9aa0a6;
+  --acc:#9fe6c3;--warn:#ffd08a;--bad:#ff9a8f;--blue:#c9c2ff;--r:20px;--ease:cubic-bezier(.32,.72,0,1);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none;
   background:radial-gradient(50% 40% at 85% 0%,rgba(159,230,195,.16),transparent 70%),radial-gradient(45% 35% at 0% 50%,rgba(120,160,200,.10),transparent 70%),linear-gradient(170deg,#1a1d21,#101215 55%,#08090b) fixed}
-.wrap{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
-h1{font-size:26px;margin:8px 0 2px;letter-spacing:-.02em}
-h2{font-size:20px;margin:6px 0}
+body.lock{overflow:hidden}
+button,a,input,select,textarea{touch-action:manipulation}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(14px + var(--safe-t)) max(16px,var(--safe-r)) calc(120px + var(--safe-b)) max(16px,var(--safe-l))}
+h1{font-size:28px;margin:10px 0 2px;letter-spacing:-.02em}
+h2{font-size:21px;margin:6px 0}
 h3{font-size:15px;color:var(--mut);font-weight:500;margin:0 0 10px}
 .mut{color:var(--mut)}.sm{font-size:13px}.center{text-align:center}
-.card,.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:12px 0;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.card,.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:12px 0;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .card{padding:16px}
+.list{overflow:hidden}
 .list .row{border-bottom:1px solid var(--line)}.list .row:last-child{border-bottom:0}
-.row{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;min-height:64px;background:none;border:0;text-align:left;transition:background .2s}
 .row.pick{cursor:pointer}.row.pick.on{background:rgba(159,230,195,.12)}
+.row.pick.on .grow b::after{content:" ✓";color:var(--acc)}
 .grow{flex:1;min-width:0}
 .price{color:var(--acc);font-weight:600;white-space:nowrap}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 4px;scrollbar-width:none}
-.tab,.chip{flex:none;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:15px;cursor:pointer}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 4px;padding:2px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab,.chip{flex:none;scroll-snap-align:start;min-height:44px;padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px;cursor:pointer;transition:background .25s,color .25s,transform .15s}
 .tab.on,.chip.on{background:var(--tx);color:#101215;border-color:transparent}
-.qty{display:flex;align-items:center;gap:10px}
-.qty button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx);font-size:20px;cursor:pointer}
-.qty span{min-width:18px;text-align:center;font-weight:600}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:20px;line-height:1;cursor:pointer;transition:transform .15s,background .2s}
+.qty button.add{background:var(--acc);color:#0f1a15;border-color:transparent}
+.qty span{min-width:20px;text-align:center;font-weight:600}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 4px;padding:2px 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;width:64px;padding:8px 0;border-radius:16px;border:1px solid var(--line);background:var(--card2);text-align:center;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.day small{display:block;font-size:12px;color:var(--mut)}.day b{display:block;font-size:20px}
+.day.on{background:var(--acc);color:#0f1a15;border-color:transparent}.day.on small{color:#0f1a15}
+.day.full{opacity:.35}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:12px 0}
-.slot{padding:10px 0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);font:inherit;cursor:pointer}
+.slot{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:background .2s,transform .15s}
 .slot.on{background:var(--acc);color:#0f1a15;border-color:transparent}
 .slot:disabled{opacity:.3;text-decoration:line-through;cursor:default}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0}
-input,select,textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font:inherit}
-input[type=checkbox]{display:inline;width:auto;margin:0 8px 0 0}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font:inherit;font-size:16px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none}
+input[type=checkbox]{display:inline;width:22px;min-height:22px;height:22px;margin:0 10px 0 0;vertical-align:middle;accent-color:var(--acc)}
+input:focus,select:focus,textarea:focus{border-color:rgba(159,230,195,.5);outline:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{display:block;width:100%;margin-top:12px;padding:14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:var(--tx);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.btn{display:block;width:100%;min-height:50px;margin-top:12px;padding:14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-weight:600;text-align:center;text-decoration:none;color:var(--tx);cursor:pointer;transition:transform .15s,filter .2s,opacity .2s}
 .btn.pri{background:var(--acc);color:#0f1a15;border-color:transparent}
 .btn:disabled{opacity:.5}
-.btn.s{display:inline-block;width:auto;margin:0;padding:8px 14px;font-size:14px}
+.btn.s{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:8px 14px;font-size:14px}
+.btn .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .7s linear infinite}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);white-space:nowrap}
@@ -50,15 +78,79 @@ input[type=checkbox]{display:inline;width:auto;margin:0 8px 0 0}
 .msg{padding:10px 12px;border-radius:12px;background:rgba(255,154,143,.12);color:var(--bad);margin:10px 0}
 .ok{background:rgba(159,230,195,.12);color:var(--acc)}
 .demo{font-size:13px;padding:8px 12px;border-radius:12px;background:rgba(255,208,138,.12);color:var(--warn)}
-.big{font-size:48px}
 .foot{margin-top:28px;text-align:center;font-size:13px}.foot a{color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90vw;padding:12px 18px;border-radius:14px;background:rgba(30,33,37,.95);border:1px solid var(--line);opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-#toast.on{opacity:1}
 a{color:var(--acc)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+.sum.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700}
+/* press feedback, like Nest */
+.btn:active,.tab:active,.chip:active,.day:active,.slot:not(:disabled):active,.qty button:active{transform:scale(.95)}
+.row.pick:active{background:var(--card2)}
+@media (hover:hover){.row.pick:hover,.tab:not(.on):hover,.chip:not(.on):hover,.day:not(.on):hover,.slot:not(.on):not(:disabled):hover{background:var(--card2)}.btn:hover{filter:brightness(1.08)}}
+/* view enter animation: only when the screen changes, not on every tap */
+.view.in{animation:in .32s var(--ease) both}.view.in-r{animation:inR .32s var(--ease) both}.view.in-l{animation:inL .32s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-28px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bump{40%{transform:scale(1.35)}}
+@keyframes glow{from{box-shadow:0 0 0 2px var(--warn)}}
+@keyframes out{to{opacity:0;transform:translateX(40px)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+.sk{height:64px;border-radius:var(--r);margin:12px 0;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.sk.t{height:34px;width:60%}
+.card.fresh{animation:glow 2.5s ease-out}
+.card.leave{animation:out .3s var(--ease) forwards}
+/* floating cart bar */
+.bar{position:fixed;left:max(12px,var(--safe-l));right:max(12px,var(--safe-r));bottom:calc(12px + var(--safe-b));max-width:616px;margin:0 auto;z-index:10;
+  transform:translateY(calc(100% + 30px));transition:transform .35s var(--ease)}
+.bar.on{transform:none}
+.bar button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 18px 10px 10px;border:0;border-radius:99px;background:var(--acc);color:#0f1a15;font-weight:600;cursor:pointer;box-shadow:0 10px 30px rgba(159,230,195,.3)}
+.bar .cnt{display:grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:rgba(15,26,21,.15)}
+.bar .cnt.bump{animation:bump .35s var(--ease)}
+.bar .grow{text-align:left}
+/* sheet: slides up on phones, side panel on tablet/PC (same as Nest) */
+.scrim{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;
+  padding:max(10px,var(--safe-t)) max(10px,var(--safe-r)) max(10px,var(--safe-b)) max(10px,var(--safe-l));
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
+.scrim.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease}
+.sheet{background:rgba(26,28,32,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+  width:100%;max-width:620px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 18px 18px;
+  transform:translateY(calc(100% + 24px));transition:transform .32s var(--ease);will-change:transform}
+.scrim.on .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:#3a3a40;margin:4px auto 10px;touch-action:none}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;touch-action:none}
+.sh-h h2{margin:0}
+form[data-form=checkout] .btn.pri{position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 24px 6px rgba(26,28,32,.95)}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:var(--card2);cursor:pointer;flex:none}
+/* success tick draws itself */
+.tick{display:block;width:84px;height:84px;margin:8px auto}
+.tick circle{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:160;stroke-dashoffset:160;animation:draw .6s var(--ease) forwards}
+.tick path{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .45s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,10px);max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:14px;background:rgba(36,39,44,.96);border:1px solid var(--line);
+  box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s,transform .25s var(--ease);pointer-events:none;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:700px){
+  .wrap{max-width:760px;padding-top:calc(28px + var(--safe-t))}
+  h1{font-size:34px}
+  .tabs,.days{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+  .scrim{justify-content:flex-end;align-items:stretch;padding:16px max(16px,var(--safe-r)) 16px 16px}
+  .sheet{max-width:440px;padding:20px 22px 22px;transform:translateX(calc(100% + 32px))}
+  .grab{display:none}
+  .bar{max-width:420px}
+}
+@media (min-width:1000px){
+  .menu{display:grid;grid-template-columns:1fr 1fr}
+  .menu .row:nth-child(odd){border-right:1px solid var(--line)}
+  .menu .row:nth-last-child(2):nth-child(odd){border-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="wrap"><div id="app"></div></div>
+<div id="bar" class="bar"></div>
+<div id="scrim" class="scrim" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab"></div><div id="sheetBody"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="core.js"></script>
 <script>
@@ -71,13 +163,66 @@ const RM = n => 'RM ' + Number(n || 0).toFixed(2);
 const pad = n => String(n).padStart(2, '0');
 const localToday = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const localHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const nice = d => new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 const ICON = { food: '🍜', service: '✂️', room: '🏠' };
 const LABEL = { food: 'Order food', service: 'Book a service', room: 'Book a room' };
 const TAB = { food: 'Food', service: 'Services', room: 'Rooms' };
-const app = html => { $('#app').innerHTML = (API_URL ? '' : '<div class="demo">Demo mode: bookings stay in this browser. Owner PIN is 1234.</div>') + html; };
+const buzz = () => navigator.vibrate && navigator.vibrate(8); // Android haptic tick; iOS ignores it
+const fine = matchMedia('(hover:hover)').matches; // mouse/trackpad: safe to auto-focus inputs
 let toastT;
-const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3500); };
+const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); };
 const waNum = p => { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '6' + d : d; }; // Malaysian 01x → 601x
+const owner = () => location.hash === '#owner';
+
+/* Main area: the header stays put; the body animates in only when `key` (the screen) changes. */
+let lastKey = '', navDir = 0;
+function app(head, body, key) {
+  const anim = key !== lastKey ? (navDir > 0 ? 'in-r' : navDir < 0 ? 'in-l' : 'in') : '';
+  $('#app').innerHTML = (API_URL ? '' : '<div class="demo">Demo mode: bookings stay in this browser. Owner PIN is 1234.</div>') + head + `<div class="view ${anim}">${body}</div>`;
+  lastKey = key; navDir = 0;
+}
+
+/* ---------- sheet (bottom sheet on phones, side panel on tablet / PC) ---------- */
+const sheet = {
+  fn: null, live: false,
+  open(fn, live) {
+    this.fn = fn; this.live = live;
+    $('#sheetBody').innerHTML = fn();
+    $('#scrim').classList.add('on'); $('#scrim').setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock');
+    setTimeout(() => {
+      const empty = fine && [...document.querySelectorAll('#sheetBody input')].find(i => !i.value);
+      const el = empty || $('#sheetBody .x');
+      if (el) el.focus({ preventScroll: true });
+    }, 340);
+    updateBar();
+  },
+  close() {
+    if (!this.fn) return;
+    this.fn = null;
+    $('#scrim').classList.remove('on'); $('#scrim').setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lock');
+    updateBar();
+  },
+  refresh() { if (this.fn && this.live) $('#sheetBody').innerHTML = this.fn(); }
+};
+const sheetHead = t => `<div class="sh-h"><h2 id="sh-t">${t}</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>`;
+// Keep the scrim glued to the visual viewport so the sheet sits above the iOS keyboard.
+const vv = window.visualViewport;
+function fitViewport() { if (!vv) return; const r = document.documentElement.style; r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px'); }
+if (vv) { vv.addEventListener('resize', fitViewport); vv.addEventListener('scroll', fitViewport); fitViewport(); }
+// Swipe the sheet down to close it (phones).
+(() => {
+  const sh = $('.sheet');
+  let d = null;
+  sh.addEventListener('pointerdown', e => {
+    if (innerWidth >= 700 || !e.target.closest('.grab,.sh-h') || e.target.closest('button')) return;
+    d = { y: e.clientY, dy: 0 }; sh.setPointerCapture(e.pointerId); sh.style.transition = 'none';
+  });
+  sh.addEventListener('pointermove', e => { if (d) { d.dy = Math.max(0, e.clientY - d.y); sh.style.transform = `translateY(${d.dy}px)`; } });
+  const end = () => { if (!d) return; const dy = d.dy; d = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 90) ACT.close(); };
+  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+})();
 
 /* ---------- demo backend: same rules (core.js), stored in localStorage ---------- */
 const DEMO_KEY = 'queue.demo';
@@ -133,45 +278,38 @@ const C = { tab: null, cart: {}, svc: null, date: null, time: null, room: null, 
 
 async function loadShop() { P = await api({ action: 'public' }); render(); }
 
-const contact = () => `
-  <label>Your name<input data-f="name" value="${h(C.form.name)}" autocomplete="name" maxlength="60" required></label>
-  <label>Phone (WhatsApp)<input data-f="phone" type="tel" inputmode="tel" value="${h(C.form.phone)}" autocomplete="tel" maxlength="20" placeholder="012-345 6789" required></label>
-  <label>Note (optional)<textarea data-f="note" maxlength="300" rows="2">${h(C.form.note)}</textarea></label>`;
-const submitBtn = text => `<button class="btn pri" data-act="submit" ${C.busy ? 'disabled' : ''}>${C.busy ? 'Sending…' : h(text)}</button>`;
 const roomDates = () => { const ci = C.ci || localToday(); return [ci, C.co && C.co > ci ? C.co : CORE.addDays(ci, 1)]; };
+const foodItems = () => P.items.filter(i => i.type === 'food');
+const cartCount = () => foodItems().reduce((t, i) => t + (C.cart[i.id] || 0), 0);
+const cartTotal = () => foodItems().reduce((t, i) => t + (C.cart[i.id] || 0) * i.price, 0);
+const qty = i => `<div class="qty">${C.cart[i.id] ? `<button data-act="dec" data-v="${h(i.id)}" aria-label="Remove one ${h(i.name)}">−</button><span>${C.cart[i.id]}</span>` : ''}
+  <button class="${C.cart[i.id] ? '' : 'add'}" data-act="inc" data-v="${h(i.id)}" aria-label="Add ${h(i.name)}">+</button></div>`;
 
 const VIEWS = {
-  food(s) {
-    const items = P.items.filter(i => i.type === 'food');
-    const count = items.reduce((t, i) => t + (C.cart[i.id] || 0), 0);
-    const total = items.reduce((t, i) => t + (C.cart[i.id] || 0) * i.price, 0);
-    const now = localHM(), times = CORE.slots(s).filter(t => t > now);
-    return `<div class="list">${items.map(i => `<div class="row"><div class="grow"><b>${h(i.name)}</b>
-        ${i.desc ? `<div class="mut sm">${h(i.desc)}</div>` : ''}<div class="price">${RM(i.price)}</div></div>
-        <div class="qty">${C.cart[i.id] ? `<button data-act="dec" data-v="${h(i.id)}" aria-label="Remove one ${h(i.name)}">−</button><span>${C.cart[i.id]}</span>` : ''}
-        <button data-act="inc" data-v="${h(i.id)}" aria-label="Add ${h(i.name)}">+</button></div></div>`).join('')}</div>
-      ${count ? `<div class="card"><h3>${count} item${count > 1 ? 's' : ''} · ${RM(total)}</h3>
-        <label>Pickup time<select data-in="ftime"><option value="">As soon as possible</option>
-        ${times.map(t => `<option ${t === C.form.time ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        ${contact()}${submitBtn('Place order · ' + RM(total))}</div>` : ''}`;
+  food() {
+    return `<div class="list menu">${foodItems().map(i => `<div class="row"><div class="grow"><b>${h(i.name)}</b>
+      ${i.desc ? `<div class="mut sm">${h(i.desc)}</div>` : ''}<div class="price">${RM(i.price)}</div></div>${qty(i)}</div>`).join('')}</div>`;
   },
   service(s) {
     const items = P.items.filter(i => i.type === 'service'), it = items.find(i => i.id === C.svc);
-    let html = `<div class="list">${items.map(i => `<button class="row pick ${i.id === C.svc ? 'on' : ''}" data-act="svc" data-v="${h(i.id)}">
+    const html = `<div class="list">${items.map(i => `<button class="row pick ${i.id === C.svc ? 'on' : ''}" data-act="svc" data-v="${h(i.id)}" aria-pressed="${i.id === C.svc}">
       <div class="grow"><b>${h(i.name)}</b><div class="mut sm">${i.mins ? i.mins + ' min' : ''}${i.mins && i.desc ? ' · ' : ''}${h(i.desc || '')}</div></div>
       <div class="price">${RM(i.price)}</div></button>`).join('')}</div>`;
     if (!it) return html + '<p class="mut center">Pick a service to see open times.</p>';
     const today = localToday(), date = C.date || today, mins = Math.max(s.slot, +it.mins || s.slot), now = localHM();
-    const slots = CORE.slots(s).map(t => ({ t, ok: !(date === today && t <= now) && CORE.freeAt(P.busy, s, date, t, mins) }));
-    return html + `<div class="card"><h3>When?</h3>
-      <input type="date" data-in="date" value="${date}" min="${today}" max="${CORE.addDays(today, s.ahead)}" aria-label="Date">
-      <div class="slots">${slots.map(x => `<button class="slot ${x.t === C.time ? 'on' : ''}" ${x.ok ? '' : 'disabled'} data-act="time" data-v="${x.t}">${x.t}</button>`).join('')}</div>
-      ${slots.some(x => x.ok) ? '' : '<p class="mut">No open slots on this day. Try another date.</p>'}
-      ${C.time ? contact() + submitBtn(`Book ${date} ${C.time} · ${RM(it.price)}`) : ''}</div>`;
+    const open = d => CORE.slots(s).filter(t => !(d === today && t <= now) && CORE.freeAt(P.busy, s, d, t, mins));
+    const days = Array.from({ length: s.ahead + 1 }, (_, n) => CORE.addDays(today, n));
+    const free = open(date);
+    return html + `<div class="card"><h3>Pick a day</h3>
+      <div class="days">${days.map((d, n) => { const dt = new Date(d + 'T00:00'); return `<button class="day ${d === date ? 'on' : ''} ${open(d).length ? '' : 'full'}" data-act="date" data-v="${d}" aria-pressed="${d === date}">
+        <small>${n === 0 ? 'Today' : n === 1 ? 'Tmrw' : dt.toLocaleDateString(undefined, { weekday: 'short' })}</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString(undefined, { month: 'short' })}</small></button>`; }).join('')}</div>
+      <h3 style="margin-top:12px">Open times · ${nice(date)}</h3>
+      <div class="slots">${CORE.slots(s).map(t => `<button class="slot ${t === C.time ? 'on' : ''}" ${free.includes(t) ? '' : 'disabled'} data-act="time" data-v="${t}">${t}</button>`).join('')}</div>
+      ${free.length ? '' : '<p class="mut">Fully booked on this day. Try another day.</p>'}</div>`;
   },
   room(s) {
     const items = P.items.filter(i => i.type === 'room'), it = items.find(i => i.id === C.room);
-    let html = `<div class="list">${items.map(i => `<button class="row pick ${i.id === C.room ? 'on' : ''}" data-act="room" data-v="${h(i.id)}">
+    const html = `<div class="list">${items.map(i => `<button class="row pick ${i.id === C.room ? 'on' : ''}" data-act="room" data-v="${h(i.id)}" aria-pressed="${i.id === C.room}">
       <div class="grow"><b>${h(i.name)}</b><div class="mut sm">${h(i.desc || '')}</div></div>
       <div class="price">${RM(i.price)}<span class="mut sm"> /night</span></div></button>`).join('')}</div>`;
     if (!it) return html + '<p class="mut center">Pick a room to check dates.</p>';
@@ -181,34 +319,68 @@ const VIEWS = {
     return html + `<div class="card"><h3>Dates</h3>
       <div class="two"><label>Check-in<input type="date" data-in="ci" value="${ci}" min="${today}" max="${CORE.addDays(today, s.ahead)}"></label>
       <label>Check-out<input type="date" data-in="co" value="${co}" min="${CORE.addDays(ci, 1)}" max="${CORE.addDays(ci, 30)}"></label></div>
-      ${taken.length ? `<p class="mut sm">Already booked: ${taken.map(x => x.checkIn + ' → ' + x.checkOut).join(', ')}</p>` : ''}
+      ${taken.length ? `<p class="mut sm">Already booked: ${taken.map(x => nice(x.checkIn) + ' → ' + nice(x.checkOut)).join(', ')}</p>` : ''}
       ${!free ? '<div class="msg">Not available for these dates. Try other dates.</div>'
         : n > 30 ? '<div class="msg">Max 30 nights per booking.</div>'
-        : `<div class="msg ok">${n} night${n > 1 ? 's' : ''} × ${RM(it.price)} = <b>${RM(n * it.price)}</b></div>${contact()}${submitBtn('Book · ' + RM(n * it.price))}`}</div>`;
+        : `<div class="msg ok">${n} night${n > 1 ? 's' : ''} × ${RM(it.price)} = <b>${RM(n * it.price)}</b></div><button class="btn pri" data-act="checkout">Book these dates</button>`}</div>`;
   }
 };
+
+/* Checkout sheet: summary for the current tab + contact form. */
+function checkoutHTML() {
+  const s = P.settings;
+  let sum = '', total = 0, extra = '';
+  if (C.tab === 'food') {
+    total = cartTotal();
+    sum = foodItems().filter(i => C.cart[i.id]).map(i => `<div class="sum"><div class="grow">${h(i.name)}<div class="mut sm">${RM(i.price)} each</div></div>${qty(i)}</div>`).join('');
+    const now = localHM(), times = CORE.slots(s).filter(t => t > now);
+    extra = `<label>Pickup time<select data-in="ftime"><option value="">As soon as possible</option>
+      ${times.map(t => `<option ${t === C.form.time ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  } else if (C.tab === 'service') {
+    const it = P.items.find(i => i.id === C.svc);
+    total = +it.price;
+    sum = `<div class="sum"><span>${h(it.name)}</span><span>${RM(it.price)}</span></div><div class="sum mut"><span>${nice(C.date || localToday())}</span><span>${C.time}</span></div>`;
+  } else {
+    const it = P.items.find(i => i.id === C.room), [ci, co] = roomDates(), n = CORE.nights(ci, co);
+    total = n * it.price;
+    sum = `<div class="sum"><span>${h(it.name)}</span><span>${n} night${n > 1 ? 's' : ''}</span></div><div class="sum mut"><span>${nice(ci)} → ${nice(co)}</span><span>${RM(it.price)}/night</span></div>`;
+  }
+  return sheetHead(LABEL[C.tab]) + `<div class="card">${sum}<div class="sum tot"><span>Total</span><span class="price">${RM(total)}</span></div></div>
+    <form data-form="checkout">${extra}
+      <label>Your name<input name="name" data-f="name" value="${h(C.form.name)}" autocomplete="name" maxlength="60" required></label>
+      <label>Phone (WhatsApp)<input name="phone" data-f="phone" type="tel" inputmode="tel" value="${h(C.form.phone)}" autocomplete="tel" maxlength="20" placeholder="012-345 6789" required pattern="[0-9 +\\-]{9,20}"></label>
+      <label>Note (optional)<textarea data-f="note" maxlength="300" rows="2" placeholder="${C.tab === 'food' ? 'Less spicy, no ice…' : 'Anything we should know'}">${h(C.form.note)}</textarea></label>
+      <button class="btn pri" ${C.busy ? 'disabled' : ''}>${C.busy ? '<span class="spin"></span>Sending…' : (C.tab === 'food' ? 'Place order' : 'Confirm booking') + ' · ' + RM(total)}</button>
+      <p class="mut sm center">Pay by cash or DuitNow when you ${C.tab === 'room' ? 'arrive' : 'collect'}.</p></form>`;
+}
 
 function doneView(s) {
   const o = C.done;
   const msg = `Hi ${s.name}! ${LABEL[o.type]} #${o.id}\n${o.summary}\nTotal: ${RM(o.total)}\nName: ${o.name}\nPhone: ${o.phone}${o.note ? '\nNote: ' + o.note : ''}`;
-  return `<div class="card center"><div class="big">✅</div><h2>Received!</h2>
-    <p>Your number is <b>#${h(o.id)}</b></p><p>${h(o.summary)}</p><p class="price">${RM(o.total)}</p>
+  return `<div class="card center"><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>
+    <h2>Received!</h2><p>Your number is <b style="font-size:22px">#${h(o.id)}</b></p><p>${h(o.summary)}</p><p class="price">${RM(o.total)}</p>
     ${s.wa ? `<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${h(s.wa)}?text=${encodeURIComponent(msg)}">Send to ${h(s.name)} on WhatsApp</a>
-      <p class="mut sm">Tap this so the shop sees it straight away. They will reply to confirm. Pay by cash or DuitNow when you collect or arrive.</p>` : '<p class="mut sm">The shop will contact you to confirm.</p>'}
+      <p class="mut sm">Tap this so the shop sees it straight away. They will reply to confirm.</p>` : '<p class="mut sm">The shop will contact you to confirm.</p>'}
     <button class="btn" data-act="again">Make another booking</button></div>`;
 }
 
+function updateBar() {
+  const bar = $('#bar'), n = !owner() && P && P.ok && C.tab === 'food' && !C.done ? cartCount() : 0;
+  bar.classList.toggle('on', n > 0 && !sheet.fn);
+  if (n) bar.innerHTML = `<button data-act="checkout"><span class="cnt">${n}</span><span class="grow">View order</span><span>${RM(cartTotal())}</span></button>`;
+}
+
 function renderShop() {
-  if (!P) return app('<p class="mut">Loading…</p>');
-  if (!P.ok) return app(`<div class="msg">${h(P.error)}</div><button class="btn" data-act="reload">Try again</button>`);
+  if (!P) return app('<div class="sk t"></div>', '<div class="sk"></div><div class="sk"></div><div class="sk"></div>', 'load');
+  if (!P.ok) return app('', `<div class="msg">${h(P.error)}</div><button class="btn" data-act="reload">Try again</button>`, 'err');
   const s = P.settings, types = CORE.TYPES.filter(t => P.items.some(i => i.type === t));
   if (!types.includes(C.tab)) C.tab = types[0];
   document.title = s.name;
-  const head = `<h1>${h(s.name)}</h1>${s.about ? `<p class="mut">${h(s.about)}</p>` : ''}`;
+  let head = `<h1>${h(s.name)}</h1>${s.about ? `<p class="mut">${h(s.about)}</p>` : ''}`;
   const foot = '<p class="foot"><a href="#owner">Owner</a></p>';
-  if (C.done) return app(head + doneView(s) + foot);
-  app(head + (types.length > 1 ? `<div class="tabs" role="tablist">${types.map(t => `<button class="tab ${t === C.tab ? 'on' : ''}" role="tab" aria-selected="${t === C.tab}" data-act="tab" data-v="${t}">${ICON[t]} ${TAB[t]}</button>`).join('')}</div>` : '')
-    + (types.length ? VIEWS[C.tab](s) : '<p class="mut">Nothing to book yet.</p>') + foot);
+  if (C.done) return app(head, doneView(s) + foot, 'done');
+  if (types.length > 1) head += `<div class="tabs" role="tablist">${types.map(t => `<button class="tab ${t === C.tab ? 'on' : ''}" role="tab" aria-selected="${t === C.tab}" data-act="tab" data-v="${t}">${ICON[t]} ${TAB[t]}</button>`).join('')}</div>`;
+  app(head, (types.length ? VIEWS[C.tab](s) : '<p class="mut">Nothing to book yet.</p>') + foot, 'shop-' + C.tab);
 }
 
 async function submitOrder() {
@@ -217,26 +389,34 @@ async function submitOrder() {
   if (C.tab === 'food') { o.lines = Object.entries(C.cart).filter(([, q]) => q > 0); o.time = C.form.time; }
   if (C.tab === 'service') { o.itemId = C.svc; o.date = C.date || localToday(); o.time = C.time; }
   if (C.tab === 'room') { o.itemId = C.room; [o.checkIn, o.checkOut] = roomDates(); }
-  if (!o.name.trim() || o.phone.replace(/\D/g, '').length < 9) return toast('Please fill in your name and phone number');
-  C.busy = true; render();
+  C.busy = true; sheet.refresh();
   const r = await api({ action: 'order', order: o });
   C.busy = false;
-  if (!r.ok) { toast(r.error); return /taken|booked/.test(r.error) ? loadShop() : render(); }
+  if (!r.ok) {
+    toast(r.error); sheet.refresh();
+    if (/taken|booked/.test(r.error)) { sheet.close(); C.time = null; loadShop(); }
+    return;
+  }
+  buzz();
   localStorage.setItem('queue.me', JSON.stringify({ name: C.form.name, phone: C.form.phone }));
   Object.assign(C, { done: r.order, cart: {}, time: null });
   C.form.note = ''; C.form.time = '';
-  scrollTo(0, 0);
+  sheet.close(); scrollTo({ top: 0, behavior: 'smooth' });
   loadShop();
 }
 
 /* ---------- owner page ---------- */
-const O = { pin: sessionStorage.getItem('queue.pin') || '', data: null, tab: 'orders', filter: 'new', edit: null };
+const O = { pin: sessionStorage.getItem('queue.pin') || '', data: null, tab: 'orders', filter: 'new', seen: null, fresh: new Set() };
 
 async function loadOwner() {
   if (!O.pin) return render();
   const r = await api({ action: 'admin', pin: O.pin, op: 'list' });
-  if (r.ok) O.data = r;
-  else {
+  if (r.ok) {
+    const ids = r.orders.map(o => o.id);
+    O.fresh = new Set(O.seen ? ids.filter(id => !O.seen.has(id)) : []);
+    if (O.fresh.size) { buzz(); toast(O.fresh.size === 1 ? 'New order #' + [...O.fresh][0] : O.fresh.size + ' new orders'); }
+    O.seen = new Set(ids); O.data = r;
+  } else {
     toast(r.error);
     if (/PIN/i.test(r.error)) { O.pin = ''; O.data = null; sessionStorage.removeItem('queue.pin'); }
   }
@@ -244,19 +424,14 @@ async function loadOwner() {
 }
 
 const isToday = (o, t) => o.status !== 'cancelled' && (o.date === t || (o.checkIn <= t && o.checkOut > t));
-const FILTERS = {
-  new: o => o.status === 'new',
-  confirmed: o => o.status === 'confirmed',
-  today: o => isToday(o, localToday()),
-  all: () => true
-};
+const FILTERS = { new: o => o.status === 'new', confirmed: o => o.status === 'confirmed', today: o => isToday(o, localToday()), all: () => true };
 
 function orderCard(o, s) {
   const st = (v, label, cls = '') => `<button class="btn s ${cls}" data-act="st" data-v="${h(o.id)}|${v}">${label}</button>`;
   const reply = `Hi ${o.name}, ${s.name} here. Your booking #${o.id} (${o.summary}) is confirmed. Total ${RM(o.total)}.`;
-  return `<div class="card"><div class="top"><b>${ICON[o.type] || ''} #${h(o.id)}</b><span class="badge st-${h(o.status)}">${h(o.status)}</span></div>
+  return `<div class="card ${O.fresh.has(o.id) ? 'fresh' : ''}" data-card="${h(o.id)}"><div class="top"><b>${ICON[o.type] || ''} #${h(o.id)}</b><span class="badge st-${h(o.status)}">${h(o.status)}</span></div>
     <p style="margin:8px 0">${h(o.summary)}</p>
-    <div class="mut sm">${h(o.name)} · <a href="tel:${h(o.phone)}">${h(o.phone)}</a> · ${new Date(+o.at).toLocaleString()}</div>
+    <div class="mut sm">${h(o.name)} · <a href="tel:${h(o.phone)}">${h(o.phone)}</a> · ${new Date(+o.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</div>
     ${o.note ? `<div class="note">${h(o.note)}</div>` : ''}
     <div class="top" style="margin-top:10px"><b class="price">${RM(o.total)}</b><div class="acts">
       <a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${waNum(o.phone)}?text=${encodeURIComponent(reply)}">WhatsApp</a>
@@ -265,27 +440,28 @@ function orderCard(o, s) {
 }
 
 function itemForm(it) {
-  return `<form class="card" data-form="item"><h3>${it.id ? 'Edit item' : 'New item'}</h3>
-    <label>Type<select name="type">${CORE.TYPES.map(t => `<option value="${t}" ${t === it.type ? 'selected' : ''}>${ICON[t]} ${t}</option>`).join('')}</select></label>
+  return sheetHead(it.id ? 'Edit item' : 'New item') + `<form data-form="item" data-id="${h(it.id || '')}">
+    <label>Type<select name="type">${CORE.TYPES.map(t => `<option value="${t}" ${t === it.type ? 'selected' : ''}>${ICON[t]} ${TAB[t]}</option>`).join('')}</select></label>
     <label>Name<input name="name" value="${h(it.name)}" maxlength="60" required></label>
-    <div class="two"><label>Price (RM)<input name="price" type="number" step="0.01" min="0" value="${h(it.price ?? '')}" required></label>
-    <label>Duration (min, services)<input name="mins" type="number" min="0" step="5" value="${h(it.mins ?? '')}"></label></div>
+    <div class="two"><label>Price (RM)<input name="price" type="number" inputmode="decimal" step="0.01" min="0" value="${h(it.price ?? '')}" required></label>
+    <label>Minutes (services)<input name="mins" type="number" inputmode="numeric" min="0" step="5" value="${h(it.mins ?? '')}"></label></div>
     <label>Description<input name="desc" value="${h(it.desc)}" maxlength="200" placeholder="Rooms: price is per night"></label>
-    <label><input type="checkbox" name="active" ${String(it.active) !== 'false' ? 'checked' : ''}>Available (untick for sold out / closed)</label>
+    <label><input type="checkbox" name="active" ${String(it.active) !== 'false' ? 'checked' : ''}>Available (untick when sold out or closed)</label>
     <button class="btn pri">Save</button>
-    ${it.id ? `<button type="button" class="btn" data-act="delItem" data-v="${h(it.id)}">Delete</button>` : ''}
-    <button type="button" class="btn" data-act="editItem" data-v="">Close</button></form>`;
+    ${it.id ? `<button type="button" class="btn" data-act="delItem" data-v="${h(it.id)}">Delete</button>` : ''}</form>`;
 }
 
+const OTABS = ['orders', 'items', 'settings'];
 function renderOwner() {
-  if (!O.pin) return app(`<h1>Owner</h1><form class="card" data-form="login">
-    <label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required autofocus></label>
-    <button class="btn pri">Open</button></form><p class="foot"><a href="#">← Customer page</a></p>`);
-  if (!O.data) return app('<p class="mut">Loading…</p>');
+  if (!O.pin) return app('<h1>Owner</h1>', `<form class="card" data-form="login">
+    <label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <button class="btn pri">Open</button></form><p class="foot"><a href="#">← Customer page</a></p>`, 'login');
+  if (!O.data) return app('<div class="sk t"></div>', '<div class="sk"></div><div class="sk"></div>', 'oload');
   const { orders, items, settings: s } = O.data;
   const counts = Object.fromEntries(Object.keys(FILTERS).map(k => [k, orders.filter(FILTERS[k]).length]));
   document.title = (counts.new ? `(${counts.new}) ` : '') + s.name + ' · Owner';
-  const tabs = `<div class="tabs">${[['orders', '📋 Orders'], ['items', '🧾 Items'], ['settings', '⚙️ Settings']].map(([k, l]) =>
+  const head = `<div class="top"><h1>${h(s.name)}</h1><button class="btn s" data-act="refresh" aria-label="Refresh">↻</button></div>
+    <div class="tabs">${[['orders', '📋 Orders' + (counts.new ? ` (${counts.new})` : '')], ['items', '🧾 Items'], ['settings', '⚙️ Settings']].map(([k, l]) =>
     `<button class="tab ${O.tab === k ? 'on' : ''}" data-act="otab" data-v="${k}">${l}</button>`).join('')}</div>`;
   let body = '';
   if (O.tab === 'orders') {
@@ -293,8 +469,8 @@ function renderOwner() {
     body = `<div class="tabs">${Object.keys(FILTERS).map(k => `<button class="chip ${O.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${k} (${counts[k]})</button>`).join('')}</div>
       ${list.map(o => orderCard(o, s)).join('') || '<p class="mut center">Nothing here.</p>'}`;
   } else if (O.tab === 'items') {
-    body = (O.edit ? itemForm(O.edit) : '<button class="btn pri" data-act="editItem" data-v="new">+ Add item</button>')
-      + CORE.TYPES.map(t => { const its = items.filter(i => i.type === t); return its.length ? `<h3 style="margin-top:18px">${ICON[t]} ${LABEL[t]}</h3><div class="list">${its.map(i =>
+    body = '<button class="btn pri" data-act="editItem" data-v="new">+ Add item</button>'
+      + CORE.TYPES.map(t => { const its = items.filter(i => i.type === t); return its.length ? `<h3 style="margin-top:18px">${ICON[t]} ${TAB[t]}</h3><div class="list">${its.map(i =>
         `<button class="row pick" data-act="editItem" data-v="${h(i.id)}"><div class="grow"><b>${h(i.name)}</b>
         ${String(i.active) === 'false' ? ' <span class="badge">off</span>' : ''}<div class="mut sm">${i.mins ? i.mins + ' min · ' : ''}${h(i.desc)}</div></div>
         <div class="price">${RM(i.price)}</div></button>`).join('')}</div>` : ''; }).join('');
@@ -302,77 +478,90 @@ function renderOwner() {
     const f = (k, l, type = 'text', x = '') => `<label>${l}<input name="${k}" type="${type}" value="${h(s[k])}" ${x}></label>`;
     body = `<form class="card" data-form="settings">${f('name', 'Business name', 'text', 'required maxlength="60"')}
       <label>About (shown to customers)<textarea name="about" rows="2" maxlength="300">${h(s.about)}</textarea></label>
-      ${f('wa', 'Your WhatsApp number (with country code, e.g. 60123456789)', 'tel')}
+      ${f('wa', 'Your WhatsApp number (with country code, e.g. 60123456789)', 'tel', 'inputmode="tel"')}
       <div class="two">${f('open', 'Opens', 'time', 'required')}${f('close', 'Closes', 'time', 'required')}</div>
-      <div class="two">${f('slot', 'Slot length (min)', 'number', 'min="5" step="5"')}${f('cap', 'Customers at the same time', 'number', 'min="1"')}</div>
-      ${f('ahead', 'Can book up to (days ahead)', 'number', 'min="1"')}
+      <div class="two">${f('slot', 'Slot length (min)', 'number', 'min="5" step="5" inputmode="numeric"')}${f('cap', 'Customers at once', 'number', 'min="1" inputmode="numeric"')}</div>
+      ${f('ahead', 'Can book up to (days ahead)', 'number', 'min="1" inputmode="numeric"')}
       <button class="btn pri">Save settings</button></form>
       <button class="btn" data-act="logout">Log out</button>`;
   }
-  app(`<div class="top"><h1>${h(s.name)}</h1><button class="btn s" data-act="refresh">↻</button></div>${tabs}${body}<p class="foot"><a href="#">Customer page →</a></p>`);
+  app(head, body + '<p class="foot"><a href="#">Customer page →</a></p>', 'o-' + O.tab + (O.tab === 'orders' ? '-' + O.filter : ''));
+  O.fresh.clear(); // glow once only
 }
 
 /* ---------- events ---------- */
 const ACT = {
-  tab: v => { C.tab = v; render(); },
-  inc: v => { C.cart[v] = (C.cart[v] || 0) + 1; render(); },
-  dec: v => { C.cart[v] = Math.max(0, (C.cart[v] || 0) - 1); render(); },
+  tab: v => { navDir = Math.sign(CORE.TYPES.indexOf(v) - CORE.TYPES.indexOf(C.tab)); C.tab = v; render(); },
+  inc: v => { C.cart[v] = (C.cart[v] || 0) + 1; buzz(); render(); const c = $('#bar .cnt'); if (c) c.classList.add('bump'); },
+  dec: v => { C.cart[v] = Math.max(0, (C.cart[v] || 0) - 1); if (sheet.fn && !cartCount()) sheet.close(); render(); },
   svc: v => { C.svc = v; C.time = null; render(); },
-  time: v => { C.time = v; render(); },
+  date: v => { C.date = v; C.time = null; render(); },
+  time: v => { C.time = v; buzz(); render(); sheet.open(checkoutHTML, true); },
   room: v => { C.room = v; render(); },
-  submit: submitOrder,
+  checkout: () => sheet.open(checkoutHTML, true),
+  close: () => { sheet.close(); if (!owner() && C.tab === 'service' && C.time) { C.time = null; render(); } },
   again: () => { C.done = null; render(); },
   reload: () => { P = null; render(); loadShop(); },
-  otab: v => { O.tab = v; O.edit = null; render(); },
+  otab: v => { navDir = Math.sign(OTABS.indexOf(v) - OTABS.indexOf(O.tab)); O.tab = v; render(); },
   filter: v => { O.filter = v; render(); },
   refresh: loadOwner,
-  logout: () => { O.pin = ''; O.data = null; sessionStorage.removeItem('queue.pin'); render(); },
-  editItem: v => { O.edit = v === 'new' ? { type: 'food', active: 'true' } : v ? { ...O.data.items.find(i => i.id === v) } : null; render(); if (O.edit) scrollTo(0, 0); },
+  logout: () => { O.pin = ''; O.data = null; O.seen = null; sessionStorage.removeItem('queue.pin'); render(); },
+  editItem: v => sheet.open(() => itemForm(v === 'new' ? { type: 'food', active: 'true' } : O.data.items.find(i => i.id === v)), false),
   async st(v) {
     const [id, status] = v.split('|');
     if (status === 'cancelled' && !confirm('Cancel #' + id + '? The slot or dates become free again.')) return;
+    const card = $(`[data-card="${CSS.escape(id)}"]`);
+    if (card && O.filter !== 'all') card.classList.add('leave');
     const r = await api({ action: 'admin', pin: O.pin, op: 'status', id, status });
-    if (!r.ok) return toast(r.error);
-    loadOwner();
+    if (!r.ok) { if (card) card.classList.remove('leave'); return toast(r.error); }
+    buzz(); toast({ confirmed: 'Confirmed #', done: 'Done #', cancelled: 'Cancelled #' }[status] + id);
+    setTimeout(loadOwner, 250); // let the card slide out first
   },
   async delItem(id) {
     if (!confirm('Delete this item? Past orders keep their text.')) return;
     const r = await api({ action: 'admin', pin: O.pin, op: 'delItem', id });
     if (!r.ok) return toast(r.error);
-    O.edit = null; loadOwner();
+    sheet.close(); toast('Deleted'); loadOwner();
   }
 };
 const IN = {
   ftime: v => { C.form.time = v; },
-  date: v => { C.date = v; C.time = null; render(); },
-  ci: v => { C.ci = v; if (!C.co || C.co <= v) C.co = CORE.addDays(v, 1); render(); },
-  co: v => { C.co = v; render(); }
+  ci: v => { if (!v) return; C.ci = v; if (!C.co || C.co <= v) C.co = CORE.addDays(v, 1); render(); },
+  co: v => { if (!v) return; C.co = v; render(); }
 };
 document.addEventListener('click', e => {
+  if (e.target.id === 'scrim') return ACT.close();
   const b = e.target.closest('[data-act]');
   if (b && ACT[b.dataset.act]) { e.preventDefault(); ACT[b.dataset.act](b.dataset.v); }
 });
-document.addEventListener('change', e => { const f = e.target.dataset.in; if (f && IN[f] && (e.target.value || f === 'ftime')) IN[f](e.target.value); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.fn) ACT.close(); });
+document.addEventListener('change', e => { const f = e.target.dataset.in; if (f && IN[f]) IN[f](e.target.value); });
 document.addEventListener('input', e => { const f = e.target.dataset.f; if (f) C.form[f] = e.target.value; });
 document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, fd = Object.fromEntries(new FormData(f));
+  if (f.dataset.form === 'checkout') return submitOrder();
   if (f.dataset.form === 'login') { O.pin = fd.pin; sessionStorage.setItem('queue.pin', fd.pin); return loadOwner(); }
   const btn = f.querySelector('.btn.pri'); btn.disabled = true;
   const r = f.dataset.form === 'item'
-    ? await api({ action: 'admin', pin: O.pin, op: 'item', item: { ...fd, id: O.edit.id || '', active: f.active.checked ? 'true' : 'false' } })
+    ? await api({ action: 'admin', pin: O.pin, op: 'item', item: { ...fd, id: f.dataset.id, active: f.active.checked ? 'true' : 'false' } })
     : await api({ action: 'admin', pin: O.pin, op: 'settings', settings: fd });
   btn.disabled = false;
   if (!r.ok) return toast(r.error);
-  toast('Saved'); O.edit = null; loadOwner();
+  buzz(); toast('Saved'); sheet.close(); loadOwner();
 });
 
-const owner = () => location.hash === '#owner';
-const render = () => (owner() ? renderOwner() : renderShop());
-function route() { render(); owner() ? loadOwner() : loadShop(); }
+function render() {
+  if (owner()) renderOwner(); else renderShop();
+  sheet.refresh(); updateBar();
+}
+function route() { sheet.close(); lastKey = ''; render(); if (owner()) loadOwner(); else loadShop(); }
 addEventListener('hashchange', route);
-// Owner list refreshes itself so new orders show up without tapping ↻.
-setInterval(() => { if (owner() && O.data && O.tab === 'orders' && !document.hidden) loadOwner(); }, 30000);
+// Owner list refreshes itself so new orders show up without tapping ↻ (paused while a sheet is open).
+setInterval(() => { if (owner() && O.data && O.tab === 'orders' && !document.hidden && !sheet.fn) loadOwner(); }, 30000);
+// Coming back to the app: refresh open times so nobody books a slot taken meanwhile.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !owner() && !sheet.fn) loadShop(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 route();
 </script>
 </body>

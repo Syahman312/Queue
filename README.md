@@ -22,6 +22,12 @@ Same stack as Nest (Home-Nest repo): `index.html` + `core.js`, vanilla JS, no bu
 
 The server re-checks every order (prices, open slots, room dates) inside a lock, so two customers can't take the same slot and nobody can change a price from their browser. The public page sees booked times and dates only, never names or phones.
 
+## Phones and PC
+- **iPhone / iPad:** open the link in Safari → Share → **Add to Home Screen**. It opens full screen like an app.
+- **Android:** Chrome → ⋮ → **Install app** (or *Add to Home screen*). Taps give a small vibration.
+- **PC:** works in any browser; the order form opens as a side panel. `Esc` closes it.
+- Order forms slide up from the bottom on phones (swipe down to close). The page still opens with no signal; orders need a connection.
+
 ## Try it
 Open `index.html`. With `API_URL` empty it runs in **demo mode**: sample menu, services and rooms, data stays in your browser, owner PIN `1234`.
 
