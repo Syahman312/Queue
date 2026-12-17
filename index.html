@@ -14,14 +14,17 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Queue</title>
+<script>/* apply the last theme before first paint so there is no flash */try{let t=localStorage.getItem('queue.theme')||'mint';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'kopi':'day';document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#0b0c0e;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--tx:#eef1f3;--mut:#9aa0a6;
+:root{--acc-rgb:159,230,195;--on:#0f1a15;--sheet:rgba(26,28,32,.97);--field:rgba(255,255,255,.07);--grab:#3a3a40;
+  --bgimg:radial-gradient(50% 40% at 85% 0%,rgba(var(--acc-rgb),.16),transparent 70%),radial-gradient(45% 35% at 0% 50%,rgba(120,160,200,.10),transparent 70%),linear-gradient(170deg,#1a1d21,#101215 55%,#08090b);
+  --bg:#0b0c0e;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--tx:#eef1f3;--mut:#9aa0a6;
   --acc:#9fe6c3;--warn:#ffd08a;--bad:#ff9a8f;--blue:#c9c2ff;--r:20px;--ease:cubic-bezier(.32,.72,0,1);
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none;
-  background:radial-gradient(50% 40% at 85% 0%,rgba(159,230,195,.16),transparent 70%),radial-gradient(45% 35% at 0% 50%,rgba(120,160,200,.10),transparent 70%),linear-gradient(170deg,#1a1d21,#101215 55%,#08090b) fixed}
+  background:var(--bgimg) fixed}
 body.lock{overflow:hidden}
 button,a,input,select,textarea{touch-action:manipulation}
 button{font:inherit;color:inherit}
@@ -36,36 +39,36 @@ h3{font-size:15px;color:var(--mut);font-weight:500;margin:0 0 10px}
 .list{overflow:hidden}
 .list .row{border-bottom:1px solid var(--line)}.list .row:last-child{border-bottom:0}
 .row{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;min-height:64px;background:none;border:0;text-align:left;transition:background .2s}
-.row.pick{cursor:pointer}.row.pick.on{background:rgba(159,230,195,.12)}
+.row.pick{cursor:pointer}.row.pick.on{background:rgba(var(--acc-rgb),.12)}
 .row.pick.on .grow b::after{content:" ✓";color:var(--acc)}
 .grow{flex:1;min-width:0}
 .price{color:var(--acc);font-weight:600;white-space:nowrap}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 4px;padding:2px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
 .tabs::-webkit-scrollbar{display:none}
 .tab,.chip{flex:none;scroll-snap-align:start;min-height:44px;padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px;cursor:pointer;transition:background .25s,color .25s,transform .15s}
-.tab.on,.chip.on{background:var(--tx);color:#101215;border-color:transparent}
+.tab.on,.chip.on{background:var(--tx);color:var(--bg);border-color:transparent}
 .qty{display:flex;align-items:center;gap:8px}
 .qty button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);font-size:20px;line-height:1;cursor:pointer;transition:transform .15s,background .2s}
-.qty button.add{background:var(--acc);color:#0f1a15;border-color:transparent}
+.qty button.add{background:var(--acc);color:var(--on);border-color:transparent}
 .qty span{min-width:20px;text-align:center;font-weight:600}
 .days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 4px;padding:2px 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;scroll-snap-align:start;width:64px;padding:8px 0;border-radius:16px;border:1px solid var(--line);background:var(--card2);text-align:center;cursor:pointer;transition:background .25s,color .25s,transform .15s}
 .day small{display:block;font-size:12px;color:var(--mut)}.day b{display:block;font-size:20px}
-.day.on{background:var(--acc);color:#0f1a15;border-color:transparent}.day.on small{color:#0f1a15}
+.day.on{background:var(--acc);color:var(--on);border-color:transparent}.day.on small{color:var(--on)}
 .day.full{opacity:.35}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:12px 0}
 .slot{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;transition:background .2s,transform .15s}
-.slot.on{background:var(--acc);color:#0f1a15;border-color:transparent}
+.slot.on{background:var(--acc);color:var(--on);border-color:transparent}
 .slot:disabled{opacity:.3;text-decoration:line-through;cursor:default}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0}
-input,select,textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--tx);font:inherit;font-size:16px}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--tx);font:inherit;font-size:16px}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none}
 input[type=checkbox]{display:inline;width:22px;min-height:22px;height:22px;margin:0 10px 0 0;vertical-align:middle;accent-color:var(--acc)}
-input:focus,select:focus,textarea:focus{border-color:rgba(159,230,195,.5);outline:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(var(--acc-rgb),.5);outline:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{display:block;width:100%;min-height:50px;margin-top:12px;padding:14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-weight:600;text-align:center;text-decoration:none;color:var(--tx);cursor:pointer;transition:transform .15s,filter .2s,opacity .2s}
-.btn.pri{background:var(--acc);color:#0f1a15;border-color:transparent}
+.btn.pri{background:var(--acc);color:var(--on);border-color:transparent}
 .btn:disabled{opacity:.5}
 .btn.s{display:inline-flex;align-items:center;width:auto;min-height:40px;margin:0;padding:8px 14px;font-size:14px}
 .btn .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .7s linear infinite}
@@ -73,10 +76,10 @@ input:focus,select:focus,textarea:focus{border-color:rgba(159,230,195,.5);outlin
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);white-space:nowrap}
 .st-new{background:rgba(255,208,138,.2);color:var(--warn)}.st-confirmed{background:rgba(201,194,255,.2);color:var(--blue)}
-.st-done{background:rgba(159,230,195,.18);color:var(--acc)}.st-cancelled{color:var(--mut);text-decoration:line-through}
+.st-done{background:rgba(var(--acc-rgb),.18);color:var(--acc)}.st-cancelled{color:var(--mut);text-decoration:line-through}
 .note{margin:8px 0;padding:8px 12px;border-left:3px solid var(--line);color:var(--mut)}
 .msg{padding:10px 12px;border-radius:12px;background:rgba(255,154,143,.12);color:var(--bad);margin:10px 0}
-.ok{background:rgba(159,230,195,.12);color:var(--acc)}
+.ok{background:rgba(var(--acc-rgb),.12);color:var(--acc)}
 .demo{font-size:13px;padding:8px 12px;border-radius:12px;background:rgba(255,208,138,.12);color:var(--warn)}
 .foot{margin-top:28px;text-align:center;font-size:13px}.foot a{color:var(--mut)}
 a{color:var(--acc)}
@@ -104,7 +107,7 @@ a{color:var(--acc)}
 .bar{position:fixed;left:max(12px,var(--safe-l));right:max(12px,var(--safe-r));bottom:calc(12px + var(--safe-b));max-width:616px;margin:0 auto;z-index:10;
   transform:translateY(calc(100% + 30px));transition:transform .35s var(--ease)}
 .bar.on{transform:none}
-.bar button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 18px 10px 10px;border:0;border-radius:99px;background:var(--acc);color:#0f1a15;font-weight:600;cursor:pointer;box-shadow:0 10px 30px rgba(159,230,195,.3)}
+.bar button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 18px 10px 10px;border:0;border-radius:99px;background:var(--acc);color:var(--on);font-weight:600;cursor:pointer;box-shadow:0 10px 30px rgba(var(--acc-rgb),.3)}
 .bar .cnt{display:grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:rgba(15,26,21,.15)}
 .bar .cnt.bump{animation:bump .35s var(--ease)}
 .bar .grow{text-align:left}
@@ -113,21 +116,21 @@ a{color:var(--acc)}
   padding:max(10px,var(--safe-t)) max(10px,var(--safe-r)) max(10px,var(--safe-b)) max(10px,var(--safe-l));
   opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
 .scrim.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease}
-.sheet{background:rgba(26,28,32,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+.sheet{background:var(--sheet);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.55);
   width:100%;max-width:620px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 18px 18px;
   transform:translateY(calc(100% + 24px));transition:transform .32s var(--ease);will-change:transform}
 .scrim.on .sheet{transform:none}
-.grab{width:40px;height:5px;border-radius:9px;background:#3a3a40;margin:4px auto 10px;touch-action:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--grab);margin:4px auto 10px;touch-action:none}
 .sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;touch-action:none}
 .sh-h h2{margin:0}
-form[data-form=checkout] .btn.pri{position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 24px 6px rgba(26,28,32,.95)}
+form[data-form=checkout] .btn.pri{position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 24px 6px var(--sheet)}
 .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--card2);cursor:pointer;flex:none}
 /* success tick draws itself */
 .tick{display:block;width:84px;height:84px;margin:8px auto}
 .tick circle{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:160;stroke-dashoffset:160;animation:draw .6s var(--ease) forwards}
 .tick path{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .45s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,10px);max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:14px;background:rgba(36,39,44,.96);border:1px solid var(--line);
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,10px);max-width:calc(100% - 32px);width:max-content;padding:12px 18px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);
   box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .2s,transform .25s var(--ease);pointer-events:none;z-index:30}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:700px){
@@ -144,6 +147,26 @@ form[data-form=checkout] .btn.pri{position:sticky;bottom:0;z-index:1;box-shadow:
   .menu .row:nth-child(odd){border-right:1px solid var(--line)}
   .menu .row:nth-last-child(2):nth-child(odd){border-bottom:0}
 }
+
+/* themes: the owner picks one in Settings; "auto" is resolved in JS to kopi (dark phone) or day (light phone) */
+html[data-theme=kopi]{--bg:#120d0a;--acc:#ffb35c;--acc-rgb:255,179,92;--on:#2a1608;--tx:#f6efe8;--mut:#b3a296;--card:rgba(255,240,225,.06);--card2:rgba(255,240,225,.10);--line:rgba(255,235,215,.12);--sheet:rgba(38,28,22,.97);
+  --bgimg:radial-gradient(55% 40% at 85% 0%,rgba(255,150,60,.24),transparent 70%),radial-gradient(45% 35% at 0% 55%,rgba(255,90,60,.10),transparent 70%),linear-gradient(170deg,#2a1d15,#17110d 55%,#0c0907)}
+html[data-theme=coral]{--bg:#0b1020;--acc:#ff8a7a;--acc-rgb:255,138,122;--on:#2a0f0b;--tx:#eef1fa;--mut:#9aa3bd;--card:rgba(230,235,255,.06);--card2:rgba(230,235,255,.10);--line:rgba(220,228,255,.12);--sheet:rgba(22,28,50,.97);
+  --bgimg:radial-gradient(55% 40% at 85% 0%,rgba(255,138,122,.22),transparent 70%),radial-gradient(45% 35% at 0% 55%,rgba(110,130,255,.16),transparent 70%),linear-gradient(170deg,#18203a,#0e1325 55%,#070a14)}
+html[data-theme=day]{color-scheme:light;--bg:#f6f3ee;--acc:#1f8a5b;--acc-rgb:31,138,91;--on:#fff;--tx:#17181a;--mut:#6b6b70;--warn:#9a6200;--bad:#c0392b;--blue:#5546c9;
+  --card:rgba(255,255,255,.8);--card2:rgba(0,0,0,.05);--line:rgba(0,0,0,.09);--sheet:rgba(255,255,255,.98);--field:#fff;--grab:#d0cdc7;
+  --bgimg:radial-gradient(55% 40% at 85% 0%,rgba(31,138,91,.12),transparent 70%),linear-gradient(170deg,#fbf9f5,#f1ede6)}
+html[data-theme=day] .card,html[data-theme=day] .list{box-shadow:0 4px 18px rgba(0,0,0,.05)}
+html[data-theme=day] .bar .cnt{background:rgba(255,255,255,.2)}
+html[data-theme=day] .badge{background:rgba(0,0,0,.06)}
+html[data-theme=day] .scrim{background:rgba(0,0,0,.3)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 4px}
+.themes label{margin:0;cursor:pointer}
+.themes input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}
+.themes span{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:14px;transition:border-color .2s}
+.themes input:checked+span{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.themes input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.themes i{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(128,128,128,.3)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -173,6 +196,18 @@ let toastT;
 const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); };
 const waNum = p => { const d = String(p).replace(/\D/g, ''); return d.startsWith('0') ? '6' + d : d; }; // Malaysian 01x → 601x
 const owner = () => location.hash === '#owner';
+// [id, name, background, accent] for the owner's picker
+const THEMES = [['mint', 'Graphite + Mint', '#101215', '#9fe6c3'], ['kopi', 'Kopi', '#2a1d15', '#ffb35c'], ['coral', 'Midnight + Coral', '#18203a', '#ff8a7a'],
+  ['day', 'Daylight', '#f6f3ee', '#1f8a5b'], ['auto', 'Auto: Kopi / Daylight', '#2a1d15', '#f6f3ee']];
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function setTheme(t) {
+  t = CORE.THEMES.includes(t) ? t : 'mint';
+  localStorage.setItem('queue.theme', t);
+  const el = document.documentElement;
+  el.dataset.theme = t === 'auto' ? (darkMQ.matches ? 'kopi' : 'day') : t;
+  $('meta[name=theme-color]').content = getComputedStyle(el).getPropertyValue('--bg').trim();
+}
+darkMQ.addEventListener('change', () => setTheme(localStorage.getItem('queue.theme')));
 
 /* Main area: the header stays put; the body animates in only when `key` (the screen) changes. */
 let lastKey = '', navDir = 0;
@@ -375,7 +410,7 @@ function renderShop() {
   if (!P.ok) return app('', `<div class="msg">${h(P.error)}</div><button class="btn" data-act="reload">Try again</button>`, 'err');
   const s = P.settings, types = CORE.TYPES.filter(t => P.items.some(i => i.type === t));
   if (!types.includes(C.tab)) C.tab = types[0];
-  document.title = s.name;
+  document.title = s.name; setTheme(s.theme);
   let head = `<h1>${h(s.name)}</h1>${s.about ? `<p class="mut">${h(s.about)}</p>` : ''}`;
   const foot = '<p class="foot"><a href="#owner">Owner</a></p>';
   if (C.done) return app(head, doneView(s) + foot, 'done');
@@ -460,6 +495,7 @@ function renderOwner() {
   const { orders, items, settings: s } = O.data;
   const counts = Object.fromEntries(Object.keys(FILTERS).map(k => [k, orders.filter(FILTERS[k]).length]));
   document.title = (counts.new ? `(${counts.new}) ` : '') + s.name + ' · Owner';
+  if (O.tab !== 'settings') setTheme(s.theme); // on Settings the picker previews unsaved choices
   const head = `<div class="top"><h1>${h(s.name)}</h1><button class="btn s" data-act="refresh" aria-label="Refresh">↻</button></div>
     <div class="tabs">${[['orders', '📋 Orders' + (counts.new ? ` (${counts.new})` : '')], ['items', '🧾 Items'], ['settings', '⚙️ Settings']].map(([k, l]) =>
     `<button class="tab ${O.tab === k ? 'on' : ''}" data-act="otab" data-v="${k}">${l}</button>`).join('')}</div>`;
@@ -482,6 +518,8 @@ function renderOwner() {
       <div class="two">${f('open', 'Opens', 'time', 'required')}${f('close', 'Closes', 'time', 'required')}</div>
       <div class="two">${f('slot', 'Slot length (min)', 'number', 'min="5" step="5" inputmode="numeric"')}${f('cap', 'Customers at once', 'number', 'min="1" inputmode="numeric"')}</div>
       ${f('ahead', 'Can book up to (days ahead)', 'number', 'min="1" inputmode="numeric"')}
+      <label id="th-l">Theme (what customers see)</label><div class="themes" role="radiogroup" aria-labelledby="th-l">${THEMES.map(([k, n, bg, ac]) =>
+        `<label><input type="radio" name="theme" value="${k}" data-in="theme" ${s.theme === k ? 'checked' : ''}><span><i style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></i>${n}</span></label>`).join('')}</div>
       <button class="btn pri">Save settings</button></form>
       <button class="btn" data-act="logout">Log out</button>`;
   }
@@ -526,6 +564,7 @@ const ACT = {
 };
 const IN = {
   ftime: v => { C.form.time = v; },
+  theme: setTheme, // live preview; saved when the owner taps Save settings
   ci: v => { if (!v) return; C.ci = v; if (!C.co || C.co <= v) C.co = CORE.addDays(v, 1); render(); },
   co: v => { if (!v) return; C.co = v; render(); }
 };

@@ -28,6 +28,9 @@ The server re-checks every order (prices, open slots, room dates) inside a lock,
 - **PC:** works in any browser; the order form opens as a side panel. `Esc` closes it.
 - Order forms slide up from the bottom on phones (swipe down to close). The page still opens with no signal; orders need a connection.
 
+## Themes
+Owner → Settings → **Theme**: Graphite + Mint, Kopi, Midnight + Coral, Daylight, or Auto (Kopi when the phone is in dark mode, Daylight in light mode). Tapping one previews it; **Save settings** applies it for every customer. Customers have no theme switch.
+
 ## Try it
 Open `index.html`. With `API_URL` empty it runs in **demo mode**: sample menu, services and rooms, data stays in your browser, owner PIN `1234`.
 

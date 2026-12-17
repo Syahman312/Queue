@@ -7,7 +7,8 @@
 var CORE = (function () {
   const STATUS = ['new', 'confirmed', 'done', 'cancelled'];
   const TYPES = ['food', 'service', 'room'];
-  const DEF = { name: 'My Shop', about: '', wa: '', open: '09:00', close: '18:00', slot: 30, cap: 1, ahead: 60 };
+  const DEF = { name: 'My Shop', about: '', wa: '', open: '09:00', close: '18:00', slot: 30, cap: 1, ahead: 60, theme: 'mint' };
+  const THEMES = ['mint', 'kopi', 'coral', 'day', 'auto'];
 
   const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const num = v => (isNaN(Number(v)) ? 0 : Number(v));
@@ -126,6 +127,7 @@ var CORE = (function () {
     const o = {};
     Object.keys(DEF).forEach(k => { o[k] = str(x && x[k], k === 'about' ? 300 : 60); });
     o.wa = o.wa.replace(/\D/g, '');
+    if (!THEMES.includes(o.theme)) o.theme = 'mint';
     if (!isTime(o.open) || !isTime(o.close) || o.open >= o.close) return err('Opening hours look wrong');
     return { ok: true, settings: o };
   }
@@ -162,6 +164,6 @@ var CORE = (function () {
     return err('Unknown op');
   }
 
-  return { handle, slots, busy, freeAt, roomFree, cfg, addDays, nights, min, TYPES };
+  return { handle, slots, busy, freeAt, roomFree, cfg, addDays, nights, min, TYPES, THEMES };
 })();
 if (typeof module !== 'undefined') module.exports = CORE;

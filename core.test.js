@@ -45,3 +45,11 @@ assert.ok(CORE.handle(st, { action: 'admin', pin: '9999', op: 'status', id, stat
 assert.ok(order({ type: 'room', itemId: 'r1', checkIn: '2026-12-21', checkOut: '2026-12-22' }).ok);
 assert.ok(!JSON.stringify(CORE.handle(st, { action: 'public' })).includes('Ali'));
 console.log('core ok');
+// theme: owner can set a known theme; anything else falls back to the default
+const set = t => (CORE.handle(st, { action: 'admin', pin: '9999', op: 'settings', settings: { name: 'X', open: '09:00', close: '18:00', theme: t } }) || {}).settings;
+st.saveSettings = x => Object.assign(settings, x);
+assert.strictEqual(set('kopi').theme, 'kopi');
+assert.strictEqual(set('<script>').theme, 'mint');
+assert.strictEqual(CORE.handle(st, { action: 'public' }).settings.theme, 'mint');
+assert.ok(!CORE.handle(st, { action: 'admin', pin: 'x', op: 'settings', settings: { theme: 'day' } }).ok);
+console.log('theme ok');
