@@ -11,7 +11,7 @@ var CORE = (function () {
   const THEMES = ['mint', 'kopi', 'coral', 'day', 'auto'];
 
   const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-  const num = v => (isNaN(Number(v)) ? 0 : Number(v));
+  const num = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isNaN(n) ? 0 : n; };   // '1,200' typed in the Sheet
   const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
   const isTime = t => /^\d{2}:\d{2}$/.test(t);
   const min = t => { const p = String(t).split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
@@ -80,7 +80,8 @@ var CORE = (function () {
       });
       if (!lines.length) return err('Your cart is empty');
       const t = str(input.time, 5);
-      if (t && (!isTime(t) || t < nowHM)) return err('Pick a pickup time later today');
+      if (nowHM >= s.close) return err('Sorry, we are closed for today');
+      if (t && (!isTime(t) || t < nowHM || t < s.open || t >= s.close)) return err('Pick a pickup time later today');
       return { ok: true, order: Object.assign(o, {
         lines: JSON.stringify(lines), date: today, time: t, total,
         summary: lines.map(l => l[1] + '× ' + byId[l[0]].name).join(', ') + (t ? ' · pickup ' + t : ' · ASAP')
@@ -178,7 +179,7 @@ var CORE = (function () {
     const g = st.auth(str(body.pin, 40));
     if (g !== true) return err(g || 'Wrong PIN');
     if (body.op === 'list') {
-      return { ok: true, orders: st.orders().sort((x, y) => num(y.at) - num(x.at)).slice(0, 500), items: st.items(), settings: cfg(st.settings()) };
+      return { ok: true, orders: st.orders().sort((x, y) => num(y.at) - num(x.at)).filter((o, i) => i < 500 || o.status === 'new' || o.status === 'confirmed'), items: st.items(), settings: cfg(st.settings()) };
     }
     if (body.op === 'status') {
       if (!STATUS.includes(body.status)) return err('Bad status');
@@ -190,6 +191,6 @@ var CORE = (function () {
     return err('Unknown op');
   }
 
-  return { handle, exportOrders, slots, busy, freeAt, roomFree, cfg, addDays, nights, min, TYPES, THEMES };
+  return { handle, slots, freeAt, roomFree, addDays, nights, num, TYPES, THEMES };
 })();
 if (typeof module !== 'undefined') module.exports = CORE;

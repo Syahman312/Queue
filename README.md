@@ -38,7 +38,7 @@ Open `index.html`. With `API_URL` empty it runs in **demo mode**: sample menu, s
 ## Go live
 1. New Google Sheet **Queue DB** → Extensions → Apps Script.
 2. Paste `Code.gs`. Add a second script file named `core` and paste `core.js` into it.
-3. Project Settings → time zone **Kuala Lumpur**. Script properties → add `PIN` = your owner PIN (use 6+ digits).
+3. Project Settings → time zone **Kuala Lumpur**. Script properties → add `PIN` = your owner PIN (use 10+ digits).
 4. Deploy → New deployment → **Web app**, execute as **Me**, access **Anyone**. Copy the `/exec` URL.
 5. Put it in `API_URL` at the top of `index.html`, commit, and GitHub Pages serves it at `https://syahman312.github.io/Queue/`.
 6. Open `#owner` → **Settings**: business name, WhatsApp number (`60123456789`), opening hours, slot length, how many customers at once. **Items**: add your menu / services / rooms.
@@ -47,6 +47,8 @@ Open `index.html`. With `API_URL` empty it runs in **demo mode**: sample menu, s
 After changing `Code.gs` or `core.js`: Deploy → Manage deployments → Edit → *New version* (keeps the URL). Keep `core.js` in the repo and in Apps Script the same.
 
 Sheet tabs (made automatically): `items`, `orders`, `settings`. You can read and edit them directly.
+
+Once a year, move **done** and **cancelled** orders older than 90 days from `orders` to another tab (e.g. `archive`). Every request reads the whole `orders` tab, so a smaller tab keeps the page fast. Keep open and future bookings where they are.
 
 ## Link to Business (optional)
 Finished (**done**) orders can show up in the Business app as paid invoices.
