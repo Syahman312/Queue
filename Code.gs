@@ -5,7 +5,7 @@
  * 1. New Google Sheet "Queue DB" → Extensions → Apps Script.
  * 2. Paste this file as Code.gs. Add a second file (+ → Script) named "core" and paste core.js into it.
  * 3. Project Settings → Time zone: (GMT+08:00) Kuala Lumpur.
- *    Project Settings → Script properties → add PIN = your owner PIN (6+ digits).
+ *    Project Settings → Script properties → add PIN = your owner PIN (10+ digits).
  * 4. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the /exec URL
  *    into API_URL at the top of index.html.
  *    After editing code: Deploy → Manage deployments → Edit → Version: New version (keeps the URL).
@@ -32,6 +32,8 @@ function doGet(e) {
 function doPost(e) {
   let body;
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, error: 'Bad request' }); }
+  // Reads (track, export) skip the lock so they never queue in front of orders.
+  if (body.action !== 'order' && body.action !== 'admin') return out_(run_(body));
   // Lock so two customers can't grab the same slot at once: CORE re-checks availability inside it.
   const lock = LockService.getScriptLock();
   try {
@@ -67,9 +69,9 @@ const STORE = {
   auth: pin => {
     const real = PropertiesService.getScriptProperties().getProperty('PIN');
     if (!real) return 'Owner PIN is not set yet (Apps Script → Project Settings → Script properties → PIN)';
+    if (pin === real) return true;   // checked first so strangers can't lock the owner out; a 10+ digit PIN makes guessing hopeless
     const cache = CacheService.getScriptCache(), fails = Number(cache.get('pinFails') || 0);
     if (fails >= 5) return 'Too many wrong PINs. Wait 10 minutes.';
-    if (pin === real) return true;
     cache.put('pinFails', String(fails + 1), 600);
     return 'Wrong PIN';
   },

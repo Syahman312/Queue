@@ -44,6 +44,27 @@ assert.ok(!CORE.handle(st, { action: 'admin', pin: '1', op: 'status', id, status
 assert.ok(CORE.handle(st, { action: 'admin', pin: '9999', op: 'status', id, status: 'cancelled' }).ok);
 assert.ok(order({ type: 'room', itemId: 'r1', checkIn: '2026-12-21', checkOut: '2026-12-22' }).ok);
 assert.ok(!JSON.stringify(CORE.handle(st, { action: 'public' })).includes('Ali'));
+// food: no orders after closing, pickup must be inside opening hours
+const late = Object.assign({}, st, { nowHM: () => '18:00' });
+assert.ok(!CORE.handle(late, { action: 'order', order: Object.assign({ type: 'food', lines: [['f1', 1]] }, who) }).ok);
+assert.ok(!order({ type: 'food', lines: [['f1', 1]], time: '19:00' }).ok);
+assert.ok(order({ type: 'food', lines: [['f1', 1]], time: '17:30' }).ok);
+
+// cap: 2 customers at once fit in one slot, the third is refused
+settings.cap = 2;
+assert.ok(order({ type: 'service', itemId: 's1', date: '2026-12-18', time: '11:00' }).ok);
+assert.ok(order({ type: 'service', itemId: 's1', date: '2026-12-18', time: '11:00' }).ok);
+assert.ok(!order({ type: 'service', itemId: 's1', date: '2026-12-18', time: '11:00' }).ok);
+settings.cap = 1;
+
+// price typed with a comma in the Sheet still counts
+assert.strictEqual(CORE.num('1,200'), 1200);
+assert.strictEqual(CORE.num('abc'), 0);
+
+// owner list: open orders stay visible even when 500+ newer orders exist
+const big = Object.assign({}, st, { orders: () => [{ id: 'OLD', at: 1, status: 'confirmed' }].concat(Array.from({ length: 600 }, (_, i) => ({ id: 'D' + i, at: 10 + i, status: 'done' }))) });
+const ls = CORE.handle(big, { action: 'admin', pin: '9999', op: 'list' }).orders;
+assert.ok(ls.length === 501 && ls.some(o => o.id === 'OLD'));
 console.log('core ok');
 // theme: owner can set a known theme; anything else falls back to the default
 const set = t => (CORE.handle(st, { action: 'admin', pin: '9999', op: 'settings', settings: { name: 'X', open: '09:00', close: '18:00', theme: t } }) || {}).settings;
